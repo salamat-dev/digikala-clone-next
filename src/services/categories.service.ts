@@ -18,16 +18,19 @@ function normalizeCategories(categories: Category[]): Category[] {
 /* درخت دسته‌بندی‌ها را می‌گیرد و کش می‌کند (منبع مگامنو و آکاردئون موبایل) */
 export const getCategories = unstable_cache(
   async (): Promise<Category[]> => {
-    const { data } = await api.get<CategoriesResponse>("/categories");
+    const { data, status } = await api.get<CategoriesResponse>("/categories");
 
-    if (!Array.isArray(data.result)) {
+    if (!Array.isArray(data?.result)) {
+      console.error(
+        "Categories unexpected response:",
+        status,
+        JSON.stringify(data)?.slice(0, 500)
+      );
       throw new Error("Categories API returned an invalid response.");
     }
 
     return normalizeCategories(data.result);
   },
   ["categories"],
-  {
-    revalidate: 3600,
-  }
+  { revalidate: 3600 }
 );
